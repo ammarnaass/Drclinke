@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ortho_clinic_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./storage:/var/www/html/storage
+    networks:
+      - ortho_network
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_DATABASE=ortho_clinic_db
+      - DB_USERNAME=ortho_user
+      - DB_PASSWORD=ortho_password
+
+  webserver:
+    image: nginx:alpine
+    container_name: ortho_clinic_webserver
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - ortho_network
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: ortho_clinic_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ortho_clinic_db
+      MYSQL_USER: ortho_user
+      MYSQL_PASSWORD: ortho_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - ortho_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: ortho_clinic_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "8080:80"
+    networks:
+      - ortho_network
+    depends_on:
+      - db
+
+networks:
+  ortho_network:
+    driver: bridge
+
+volumes:
+  dbdata:
+    driver: local
