@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Schema;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        Schema::defaultStringLength(191);
+        
+        // Set locale from session
+        if (session()->has('locale')) {
+            app()->setLocale(session('locale'));
+        }
+    }
+}
