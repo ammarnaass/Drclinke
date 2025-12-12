@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('surgeries', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('doctor_id')->constrained('users')->cascadeOnDelete();
+
+            $table->string('surgery_type');
+            $table->dateTime('surgery_date');
+
+            $table->text('results')->nullable();
+            $table->enum('recovery_status', ['planned', 'in_progress', 'recovering', 'recovered', 'complications'])->default('planned');
+            $table->longText('report_text')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index(['doctor_id', 'surgery_date']);
+            $table->index(['patient_id', 'surgery_date']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('surgeries');
+    }
+};
